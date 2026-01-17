@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maccies Timestamp Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Open+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-yellow: #ffd500;
+            --brand-green-dark: #0a1f14;
+            --discord-bg: #2b2d31;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--brand-green-dark);
+            background-image: url('background.png'); 
+            background-size: 250px;
+            color: var(--white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 15, 10, 0.96);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(20, 50, 35, 0.9);
+            padding: 1.8rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            border: 3px solid var(--brand-yellow);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .logo img {
+            max-width: 110px;
+            margin-bottom: 0.8rem;
+        }
+
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .lang-btn {
+            background: #112e1f;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 48px;
+            overflow: hidden;
+        }
+
+        .lang-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lang-btn.active {
+            border-color: var(--brand-yellow);
+            box-shadow: 0 0 15px rgba(255, 213, 0, 0.7);
+            transform: scale(1.05);
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.3rem;
+            margin: 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--white);
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            color: var(--brand-yellow);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #3a5b48;
+            background-color: #0b1f14;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--brand-yellow);
+            color: var(--brand-green-dark);
+            border: none;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            text-transform: uppercase;
+            font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 5px 0 #b37800;
+        }
+
+        .main-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b37800;
+        }
+
+        .discord-preview {
+            margin-top: 1.5rem;
+            background: var(--discord-bg);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: left;
+            display: flex;
+            gap: 12px;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--brand-yellow);
+        }
+
+        .discord-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: url('Maccies LTD Logo.png') center/cover;
+            background-color: #1a3a2a;
+        }
+
+        .bot-tag {
+            background: #5865f2;
+            color: white;
+            font-size: 0.65rem;
+            padding: 1px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .ts-chip {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        #codeResult { display: none; }
+
+        @media (max-width: 500px) {
+            .lang-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo"><img src="Maccies LTD Logo.png" alt="Maccies"></div>
+
+    <div class="lang-grid" id="langGrid"></div>
+
+    <h2 id="title">TIMESTAMP GENERATOR</h2>
+    
+    <label id="lbl-date">DATE & TIME</label>
+    <input type="datetime-local" id="datetime" oninput="updateAll()">
+    
+    <label id="lbl-format">CHOOSE FORMAT</label>
+    <select id="format" onchange="updateAll()"></select>
+
+    <button id="btn-copy" class="main-btn" onclick="copyCode()">COPY CODE</button>
+
+    <div class="discord-preview">
+        <div class="discord-avatar"></div>
+        <div>
+            <div style="font-weight: 600;">Maccies Bot <span class="bot-tag">BOT</span></div>
+            <div style="color: #dbdee1; margin-top: 3px;">
+                <span id="preview-prefix">Starts:</span> <span id="previewDisplay" class="ts-chip">...</span>
+            </div>
+        </div>
+    </div>
+    <div id="codeResult"></div>
+</div>
+
+<script>
+    const langConfig = {
+        en: { c: "gb", loc: "en-GB" }, cs: { c: "cz", loc: "cs-CZ" }, sk: { c: "sk", loc: "sk-SK" },
+        de: { c: "de", loc: "de-DE" }, fr: { c: "fr", loc: "fr-FR" }, es: { c: "es", loc: "es-ES" },
+        it: { c: "it", loc: "it-IT" }, pl: { c: "pl", loc: "pl-PL" }, nl: { c: "nl", loc: "nl-NL" },
+        pt: { c: "pt", loc: "pt-PT" }, tr: { c: "tr", loc: "tr-TR" }, ru: { c: "ru", loc: "ru-RU" },
+        ua: { c: "ua", loc: "uk-UA" }, gr: { c: "gr", loc: "el-GR" }, se: { c: "se", loc: "sv-SE" },
+        no: { c: "no", loc: "nb-NO" }, dk: { c: "dk", loc: "da-DK" }, fi: { c: "fi", loc: "fi-FI" },
+        hu: { c: "hu", loc: "hu-HU" }, ro: { c: "ro", loc: "ro-RO" }, hr: { c: "hr", loc: "hr-HR" },
+        bg: { c: "bg", loc: "bg-BG" }, jp: { c: "jp", loc: "ja-JP" }, ko: { c: "kr", loc: "ko-KR" }
+    };
+
+    const translations = {
+        en: { title: "Timestamp Generator", date: "Date & Time", format: "Format & Example", btn: "Copy Code", copied: "Copied! ✅", prefix: "Starts:", names: { f: "Short Date/Time", F: "Long Date/Time", t: "Short Time", T: "Long Time", d: "Short Date", D: "Long Date", R: "Relative" } },
+        cs: { title: "Generátor časovače", date: "Datum a čas", format: "Formát a příklad", btn: "Kopírovat kód", copied: "Hotovo! ✅", prefix: "Začátek:", names: { f: "Krátké datum/čas", F: "Dlouhé datum/čas", t: "Krátký čas", T: "Dlouhý čas", d: "Datum", D: "Celé datum", R: "Odpočet" } },
+        sk: { title: "Generátor časovača", date: "Dátum a čas", format: "Formát a príklad", btn: "Kopírovať kód", copied: "Hotovo! ✅", prefix: "Začiatok:", names: { f: "Krátky dátum/čas", F: "Dlhý dátum/čas", t: "Krátky čas", T: "Dlhý čas", d: "Dátum", D: "Celý dátum", R: "Odpočet" } },
+        de: { title: "Zeitstempel-Generator", date: "Datum & Zeit", format: "Format & Beispiel", btn: "Code kopieren", copied: "Kopiert! ✅", prefix: "Beginn:", names: { f: "Kurz", F: "Lang", t: "Uhrzeit", T: "Zeit (L)", d: "Datum", D: "Datum (L)", R: "Relativ" } },
+        fr: { title: "Générateur d'horodatage", date: "Date et heure", format: "Format et exemple", btn: "Copier le code", copied: "Copié! ✅", prefix: "Commence:", names: { f: "Court", F: "Long", t: "Heure", T: "Heure (L)", d: "Date", D: "Date (L)", R: "Relatif" } },
+        es: { title: "Generador de tiempo", date: "Fecha y hora", format: "Formato y ejemplo", btn: "Copiar código", copied: "¡Copiado! ✅", prefix: "Comienza:", names: { f: "Corto", F: "Largo", t: "Hora", T: "Hora (L)", d: "Fecha", D: "Fecha (L)", R: "Relativo" } },
+        pl: { title: "Generator znaczników", date: "Data i godzina", format: "Format i przykład", btn: "Kopiuj kod", copied: "Skopiowano! ✅", prefix: "Zaczyna się:", names: { f: "Krótki", F: "Długi", t: "Godzina", T: "Czas (L)", d: "Data", D: "Data (L)", R: "Względny" } },
+        it: { title: "Generatore timestamp", date: "Data e ora", format: "Formato ed esempio", btn: "Copia codice", copied: "Copiato! ✅", prefix: "Inizia:", names: { f: "Breve", F: "Lungo", t: "Ora", T: "Ora (L)", d: "Data", D: "Data (L)", R: "Relativo" } },
+        nl: { title: "Tijdstempel generator", date: "Datum & tijd", format: "Formaat & voorbeeld", btn: "Code kopiëren", copied: "Gekopieerd! ✅", prefix: "Begint:", names: { f: "Kort", F: "Lang", t: "Tijd", T: "Tijd (L)", d: "Datum", D: "Datum (L)", R: "Relatief" } },
+        pt: { title: "Gerador de data/hora", date: "Data e hora", format: "Formato e exemplo", btn: "Copiar código", copied: "Copiado! ✅", prefix: "Começa:", names: { f: "Curto", F: "Longo", t: "Hora", T: "Hora (L)", d: "Data", D: "Data (L)", R: "Relativo" } },
+        tr: { title: "Zaman Damgası", date: "Tarih ve Saat", format: "Format ve Örnek", btn: "Kodu Kopyala", copied: "Kopyalandı! ✅", prefix: "Başlangıç:", names: { f: "Kısa", F: "Uzun", t: "Saat", T: "Saat (U)", d: "Tarih", D: "Tarih (U)", R: "Göreceli" } },
+        ru: { title: "Генератор времени", date: "Дата и время", format: "Формат и пример", btn: "Копировать код", copied: "Готово! ✅", prefix: "Начало:", names: { f: "Кратко", F: "Полностью", t: "Время", T: "Время (П)", d: "Дата", D: "Дата (П)", R: "Относительно" } },
+        ua: { title: "Генератор часу", date: "Дата та час", format: "Формат та приклад", btn: "Копіювати", copied: "Скопійовано! ✅", prefix: "Початок:", names: { f: "Коротко", F: "Повно", t: "Час", T: "Час (П)", d: "Дата", D: "Дата (П)", R: "Відносно" } },
+        gr: { title: "Γεννήτρια χρόνου", date: "Ημερομηνία", format: "Μορφή", btn: "Αντιγραφή", copied: "Έγινε! ✅", prefix: "Ξεκινά:", names: { f: "Σύντομο", F: "Πλήρες", t: "Ώρα", T: "Ώρα (Π)", d: "Ημ/νία", D: "Ημ/νία (Π)", R: "Σχετικό" } },
+        se: { title: "Tidsstämpel generator", date: "Datum & tid", format: "Format", btn: "Kopiera", copied: "Klart! ✅", prefix: "Börjar:", names: { f: "Kort", F: "Lång", t: "Tid", T: "Tid (L)", d: "Datum", D: "Datum (L)", R: "Relativ" } },
+        no: { title: "Tidsstempel generator", date: "Dato & tid", format: "Format", btn: "Kopier", copied: "Kopiert! ✅", prefix: "Starter:", names: { f: "Kort", F: "Lang", t: "Tid", T: "Tid (L)", d: "Dato", D: "Dato (L)", R: "Relativ" } },
+        dk: { title: "Tidsstempel generator", date: "Dato & tid", format: "Format", btn: "Kopier", copied: "Kopieret! ✅", prefix: "Starter:", names: { f: "Kort", F: "Lang", t: "Tid", T: "Tid (L)", d: "Dato", D: "Dato (L)", R: "Relativ" } },
+        fi: { title: "Aikaleimageneraattori", date: "Päivämäärä", format: "Muoto", btn: "Kopioi", copied: "Kopioitu! ✅", prefix: "Alkaa:", names: { f: "Lyhyt", F: "Pitkä", t: "Aika", T: "Aika (P)", d: "Päivä", D: "Päivä (P)", R: "Suhteellinen" } },
+        hu: { title: "Időbélyeg generátor", date: "Dátum és idő", format: "Formátum", btn: "Másolás", copied: "Másolva! ✅", prefix: "Kezdés:", names: { f: "Rövid", F: "Hosszú", t: "Idő", T: "Idő (H)", d: "Dátum", D: "Dátum (H)", R: "Relatív" } },
+        ro: { title: "Generator timestamp", date: "Data și ora", format: "Format", btn: "Copiază", copied: "Copiat! ✅", prefix: "Începe:", names: { f: "Scurt", F: "Lung", t: "Ora", T: "Ora (L)", d: "Data", D: "Data (L)", R: "Relativ" } },
+        hr: { title: "Generator vremena", date: "Datum i vrijeme", format: "Format", btn: "Kopiraj", copied: "Kopirano! ✅", prefix: "Počinje:", names: { f: "Kratko", F: "Dugo", t: "Vrijeme", T: "Vrijeme (D)", d: "Datum", D: "Datum (D)", R: "Relativno" } },
+        bg: { title: "Генератор на време", date: "Дата и час", format: "Формат", btn: "Копирай", copied: "Копирано! ✅", prefix: "Започва:", names: { f: "Кратко", F: "Дълго", t: "Час", T: "Час (Д)", d: "Дата", D: "Дата (Д)", R: "Относително" } },
+        jp: { title: "タイムスタンプ作成", date: "日時", format: "形式", btn: "コピー", copied: "完了! ✅", prefix: "開始:", names: { f: "短い形式", F: "長い形式", t: "時刻", T: "時刻(秒)", d: "日付", D: "日付(長)", R: "相対的" } },
+        ko: { title: "타임스탬프 생성기", date: "날짜 및 시간", format: "형식", btn: "코드 복사", copied: "복사됨! ✅", prefix: "시작:", names: { f: "짧게", F: "길게", t: "시간", T: "시간(초)", d: "날짜", D: "날짜(길게)", R: "상대적" } }
+    };
+
+    let currentLang = 'en';
+
+    window.onload = () => {
+        const grid = document.getElementById('langGrid');
+        Object.keys(langConfig).forEach(lang => {
+            const btn = document.createElement('button');
+            btn.className = 'lang-btn' + (lang === 'en' ? ' active' : '');
+            btn.id = 'btn-' + lang;
+            btn.innerHTML = `<img src="https://flagcdn.com/w160/${langConfig[lang].c}.png">`;
+            btn.onclick = () => setLanguage(lang);
+            grid.appendChild(btn);
+        });
+
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('datetime').value = now.toISOString().slice(0, 16);
+        setLanguage('cs');
+    };
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang] || translations.en;
+        
+        // Aktualizace všech textů v GUI
+        document.getElementById('title').innerText = t.title;
+        document.getElementById('lbl-date').innerText = t.date;
+        document.getElementById('lbl-format').innerText = t.format;
+        document.getElementById('btn-copy').innerText = t.btn;
+        document.getElementById('preview-prefix').innerText = t.prefix;
+
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + lang).classList.add('active');
+        updateAll();
+    }
+
+    function updateAll() {
+        const dtInput = document.getElementById('datetime').value;
+        if (!dtInput) return;
+        
+        const dateObj = new Date(dtInput);
+        const unix = Math.floor(dateObj.getTime() / 1000);
+        const select = document.getElementById('format');
+        const selectedVal = select.value || 'F';
+        
+        const t = translations[currentLang] || translations.en;
+        const locale = langConfig[currentLang].loc;
+
+        select.innerHTML = '';
+        const formats = {
+            t: { timeStyle: 'short' },
+            T: { timeStyle: 'medium' },
+            d: { dateStyle: 'short' },
+            D: { dateStyle: 'full' },
+            f: { dateStyle: 'short', timeStyle: 'short' },
+            F: { dateStyle: 'full', timeStyle: 'short' },
+            R: "Relative"
+        };
+
+        Object.keys(formats).forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k;
+            let example = "";
+            if (k === 'R') {
+                example = (currentLang === 'cs' || currentLang === 'sk') ? "za 5 minút" : "in 5 minutes";
+            } else {
+                example = dateObj.toLocaleString(locale, formats[k]);
+            }
+            opt.text = `${t.names[k]} — (${example})`;
+            select.appendChild(opt);
+        });
+        select.value = selectedVal;
+
+        document.getElementById('codeResult').innerText = `<t:${unix}:${select.value}>`;
+        
+        // Preview
+        let previewTxt = "";
+        if (select.value === 'R') {
+            previewTxt = (currentLang === 'cs' || currentLang === 'sk') ? "za 2 hodiny" : "in 2 hours";
+        } else {
+            previewTxt = dateObj.toLocaleString(locale, formats[select.value]);
+        }
+        document.getElementById('previewDisplay').innerText = previewTxt;
+    }
+
+    function copyCode() {
+        const code = document.getElementById('codeResult').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            const btn = document.getElementById('btn-copy');
+            const t = translations[currentLang] || translations.en;
+            const oldTxt = t.btn;
+            btn.innerText = t.copied;
+            btn.style.backgroundColor = "#2ecc71";
+            setTimeout(() => {
+                btn.innerText = oldTxt;
+                btn.style.backgroundColor = "";
+            }, 2000);
+        });
+    }
+</script>
+</body>
+</html>
